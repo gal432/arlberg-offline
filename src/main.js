@@ -188,17 +188,24 @@ $('north').onclick = () => view.flyTo({ az: 0 });
 $('tilt').onclick = () => { view.setFlat(!view.isFlat()); $('tilt').textContent = view.isFlat() ? '3D' : '2D'; };
 $('info').onclick = () => {
   if (nav) return; const inst = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  sheet(`<div class="row"><div class="grow"><h2>${offline ? 'Ready to use offline' : 'Saving for offline use…'}</h2><p>${offline ? 'The whole map is stored on this device.' : 'Keep the app open on Wi-Fi for a moment.'}</p></div><button class="x" data-a="x" aria-label="Close">✕</button></div>
+  sheet(`<div class="row"><div class="grow"><h2>${offline ? 'Ready to use offline' : saveFailed ? 'Not saved for offline use' : 'Saving for offline use…'}</h2><p>${offline ? 'The whole map is stored on this device.' : 'Keep the app open on Wi-Fi for a moment.'}</p></div>${saveFailed && !offline ? '<button class="b go" style="flex:none" data-a="retry">Try again</button>' : ''}<button class="x" data-a="x" aria-label="Close">✕</button></div>
   <div class="scroll" style="display:grid;gap:10px">${inst ? '' : '<p><b>Install:</b> on iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open the browser menu and tap Install.</p>'}
   <div class="row" style="flex-wrap:wrap">${[1, 2, 3, 4, 5].map(d => `<span class="row" style="gap:6px"><i style="width:22px;height:5px;border-radius:3px;background:${COLOR[d]}"></i>${LEVEL[d]}</span>`).join('')}<span class="row" style="gap:6px"><i style="width:22px;height:3px;background:#3a4252"></i>Lift</span></div>
   <p>This is an unofficial map and does not know which lifts or runs are open, or the avalanche risk. Follow the signs on the mountain. Emergency: 140 (mountain rescue) or 112.</p>
   ${home ? `<div class="row"><p class="grow">Home: ${esc(home.n)}</p><button class="b" style="flex:none" data-a="home">Change</button></div>` : ''}
-  <p>Map data © OpenStreetMap contributors, ODbL. Terrain: Terrain Tiles on AWS, including data from Austria's open government data (data.gv.at).</p></div>`, { x: idle, home: () => openSearch('home') });
+  <p>Map data © OpenStreetMap contributors, ODbL. Terrain: Terrain Tiles on AWS, including data from Austria's open government data (data.gv.at).</p></div>`, { x: idle, home: () => openSearch('home'), retry: () => { saveOffline(); idle(); toast('Saving for offline use…'); } });
 };
 
 // ---------- offline ----------
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { offline = true; navigator.storage?.persist?.().catch(() => {}); if (!store.get('told', 0)) { store.set('told', 1); toast('Saved. The map now works offline.'); } }).catch(() => {});
+let saveFailed = false;
+function saveOffline() {
+  saveFailed = false; const fail = () => { if (!offline) { saveFailed = true; toast('Not saved for offline use yet. Tap the info button to try again.', 6000); } };
+  if (!('serviceWorker' in navigator)) return fail();
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'redundant' && !reg.active) fail(); });
+    return navigator.serviceWorker.ready;
+  }).then(() => { offline = true; navigator.storage?.persist?.().catch(() => {}); if (!store.get('told', 0)) { store.set('told', 1); toast('Saved. The map now works offline.'); } }).catch(fail);
 }
+saveOffline();
 load().catch(e => { console.error(e); $('load').innerHTML = '<b>The map did not load</b><span>Connect to Wi-Fi and open the app again.</span>'; });
 if (location.hostname === 'localhost') window.__app = { fix: (lon, lat, acc = 8) => onFix({ coords: { longitude: lon, latitude: lat, accuracy: acc, speed: 5, heading: null } }), get G() { return G; }, get view() { return view; }, get nav() { return nav; }, get trip() { return trip; } };
