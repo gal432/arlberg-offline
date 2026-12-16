@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Arlberg Offline</title>
+<meta name="theme-color" content="#f4f8fd">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arlberg">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas><canvas id="labels"></canvas>
+<div id="me" hidden><i></i></div>
+<div id="top">
+  <div id="banner" hidden></div>
+  <button id="searchBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Search lifts, runs, places</button>
+</div>
+<div id="side">
+  <button id="north" type="button" aria-label="Point north"><svg viewBox="0 0 24 24"><path d="M12 2 7.5 12h9z" fill="#d81e3a" stroke="none"/><path d="M12 22 7.5 12h9z" fill="#9aa5b8" stroke="none"/></svg></button>
+  <button id="tilt" type="button" aria-label="Switch between 3D and flat map">2D</button>
+  <button id="loc" type="button" aria-label="Show my position"><svg viewBox="0 0 24 24"><path d="M20.5 3.5 3.5 10.8l7.2 2.5 2.5 7.2z"/></svg></button>
+  <button id="info" type="button" aria-label="About and offline status"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.2v.3"/></svg></button>
+</div>
+<div id="toast" role="status" hidden></div>
+<div id="sheet"></div>
+<div id="search" hidden>
+  <div class="bar"><input id="q" type="search" placeholder="Search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="closeSearch" type="button">Cancel</button></div>
+  <div id="filters"></div><div id="results"></div>
+</div>
+<div id="load"><b>Arlberg Offline</b><span>Loading map…</span><div><i id="prog"></i></div></div>
+<script src="app.js"></script>
+</body>
+</html>
