@@ -9,6 +9,7 @@ Unofficial 3D map of the Ski Arlberg area with lift and run navigation. Installs
 | `npm test` | Check routing on real trips |
 | `npm run build` | Build the app into `dist/` (any static HTTPS host works) |
 | `npm run serve` | Serve `dist/` at http://localhost:8123 |
+| `sh tools/publish.sh` | Build and publish to GitHub Pages |
 
 Delete files in `raw/` to refresh them. The app does not know live lift, run or avalanche status.
 
