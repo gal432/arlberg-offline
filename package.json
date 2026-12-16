@@ -1,0 +1,17 @@
+{
+  "name": "arlberg-offline",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch": "node tools/fetch.mjs",
+    "data": "node tools/build-data.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "serve": "node tools/serve.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0"
+  }
+}
